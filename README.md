@@ -105,7 +105,7 @@ Points refer to the course's point system. Status is updated as features are fin
 | 2.3a | Central error handling with ProblemDetails | `Rezi.Api/DomainExceptionHandler.cs` | in progress |
 | 2.3b | Validation of all input, ValidationProblemDetails | endpoint parameters, `RankingCsv` | in progress |
 | 2.5a | SignalR server push (new-year rank alerts) | `Rezi.Api` hub | planned |
-| 3.1a | ASP.NET Core Identity with cookie authentication | `Rezi.Api` | planned |
+| 3.1a | ASP.NET Core Identity with cookie authentication | `Rezi.Api/AuthEndpoints.cs`, `AdminSeeder.cs` | done |
 | 3.2c | Users can only see and change their own saved scores | saved scores | planned |
 | 3.3d | Safe file upload (size, type, content checks) | `Rezi.Api/ImportEndpoints.cs` | in progress |
 | 5.1b | PostgreSQL with EF Core | `Rezi.Infrastructure` | done |
