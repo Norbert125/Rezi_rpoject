@@ -74,7 +74,10 @@ WebApplicationFactory + Testcontainers
    dotnet user-secrets set "Admin:Password" "<choose a password>" --project Rezi.Api
    ```
    The password needs an uppercase letter, a digit and a symbol.
-3. In Visual Studio, set **multiple startup projects**: `Rezi.AppHost` and `Rezi`. Press F5.
+3. **Start Docker Desktop first** and wait until it shows *Engine running*. The app does not start
+   Docker itself; once Docker runs, Aspire starts the PostgreSQL container automatically.
+   (Stop Docker with Quit in the tray or `docker desktop stop`, not by killing it.)
+   Then, in Visual Studio, set **multiple startup projects**: `Rezi.AppHost` and `Rezi`. Press F5.
    The Aspire dashboard opens with PostgreSQL and the API; migrations run automatically.
 4. In the app, log in with the admin account (**Account** tab), open **Admin**, and import the data
    (below).
