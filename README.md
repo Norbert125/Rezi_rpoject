@@ -85,6 +85,9 @@ WebApplicationFactory + Testcontainers
    (below).
 5. API documentation: `https://localhost:7279/scalar`.
 
+**On Linux:** the server, the database and the tests run on Linux; the MAUI app is Windows only.
+See [LINUX.md](LINUX.md) for the full setup.
+
 **Tests:** `dotnet test` runs 26 tests (Docker must be running): unit tests for the standing and
 places calculations and both CSV parsers, plus integration tests that start the real API against a
 throwaway PostgreSQL container (import → standing, admin-only import, one user cannot delete another
