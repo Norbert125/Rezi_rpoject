@@ -134,11 +134,11 @@ Points refer to the course's point system.
 | 6.3e | Integration tests with WebApplicationFactory | `Rezi.Tests/ApiTests.cs` | done |
 | 6.6b | Nullable reference types enforced, warnings as errors | `Directory.Build.props` | done |
 | 7e | Clean Architecture layering | solution | done |
+| 10g | GitHub Actions pipeline with build and tests (runs on Linux at every push) | `.github/workflows/ci.yml` | done |
 
-Also in the code (not claimed unless needed): rate limiting with two policies, `public` and `auth`
+Also in the code (not claimed unless needed; tests in CI, 6.3g, is the same pipeline as the claimed, so it is not claimed separately): rate limiting with two policies, `public` and `auth`
 (2.1e, `Program.cs`) · exception hierarchy (2.3c) · admin role (3.2a) · secrets outside the
 repository (3.3c) · indexes (5.1e) · DTO projection (5.2c) · HasData county seed (5.4a) · output
 caching with eviction on import (9i, 9f) · Aspire AppHost with PostgreSQL (10.1a, b) · Testcontainers
-(6.3d) · bad and edge-case input tests (6.3h) · GitHub Actions build + tests on Linux (6.3g / 10g,
-`.github/workflows/ci.yml`) · OpenTelemetry (6.4f) · health check with the database
+(6.3d) · bad and edge-case input tests (6.3h) · OpenTelemetry (6.4f) · health check with the database
 (6.6a).
