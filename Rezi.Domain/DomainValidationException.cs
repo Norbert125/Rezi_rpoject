@@ -1,9 +1,11 @@
 namespace Rezi.Domain;
 
-// The domain errors. The API turns each one into a ProblemDetails response:
-// DomainValidationException → 400, NotFoundException → 404, ConflictException → 409.
-public class DomainValidationException(string message) : Exception(message);
+// The domain error hierarchy. Every rule broken inside the app throws one of these; the API turns
+// each type into a ProblemDetails response (see Rezi.Api/DomainExceptionHandler.cs).
+public abstract class DomainException(string message) : Exception(message);
 
-public class NotFoundException(string message) : Exception(message);
+public class DomainValidationException(string message) : DomainException(message);   // → 400 Bad Request
 
-public class ConflictException(string message) : Exception(message);
+public class NotFoundException(string message) : DomainException(message);           // → 404 Not Found
+
+public class ConflictException(string message) : DomainException(message);           // → 409 Conflict

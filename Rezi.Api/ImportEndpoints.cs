@@ -17,7 +17,10 @@ public static class ImportEndpoints
         var imports = api.MapGroup("/imports").WithTags("Imports")
             .RequireAuthorization("Admin")   // only admins may replace data
             .DisableAntiforgery()            // the client is a native app, not a browser form
-            .ProducesProblem(StatusCodes.Status400BadRequest);
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
 
         // POST /api/v1/imports/rankings   form fields: year, file
         imports.MapPost("/rankings", async (
@@ -30,7 +33,8 @@ public static class ImportEndpoints
                 await cache.EvictByTagAsync(CacheTag, ct);   // cached standings and lists are now out of date
                 await alerts.SendAsync(year, ct);            // SignalR: tell users with saved scores their new rank
                 return TypedResults.Ok(new ImportResult(year, rows));
-            });
+            })
+            .WithSummary("Admin: replace one year's ranking with a CSV file (form fields: year, file).");
 
         // POST /api/v1/imports/places   form fields: year, file
         imports.MapPost("/places", async (
@@ -42,7 +46,8 @@ public static class ImportEndpoints
                 var rows = await importer.ImportAsync(year, stream, ct);
                 await cache.EvictByTagAsync(CacheTag, ct);
                 return TypedResults.Ok(new ImportResult(year, rows));
-            });
+            })
+            .WithSummary("Admin: replace one year's places per specialty with a CSV file (form fields: year, file).");
     }
 
     // Size and type checks. The content check (header line) happens in the CSV parsers.

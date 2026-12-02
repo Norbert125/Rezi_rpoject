@@ -56,6 +56,7 @@ builder.Services.AddOpenApi();
 var app = builder.Build();
 
 app.UseExceptionHandler();
+app.UseStatusCodePages();   // empty error responses (401, 403, 429) also get a ProblemDetails body
 
 using (var scope = app.Services.CreateScope())
 {
@@ -85,7 +86,8 @@ api.MapScoreEndpoints();
 // Public, read-only data: rate limited and cached (tag "results", evicted by every import).
 var publicData = api.MapGroup("")
     .RequireRateLimiting("public")
-    .CacheOutput(policy => policy.Tag(ImportEndpoints.CacheTag));
+    .CacheOutput(policy => policy.Tag(ImportEndpoints.CacheTag))
+    .ProducesProblem(StatusCodes.Status429TooManyRequests);
 publicData.MapStandingEndpoints();
 publicData.MapRankingEndpoints();
 
