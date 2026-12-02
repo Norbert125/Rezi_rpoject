@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Rezi"
+             xmlns:c="clr-namespace:Rezi.Contracts;assembly=Rezi.Contracts"
+             x:Class="Rezi.RankingPage"
+             x:DataType="local:RankingViewModel"
+             Title="Ranking">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="24" RowSpacing="12" MaximumWidthRequest="1000">
+
+        <!-- Filters -->
+        <Grid ColumnDefinitions="140,*,Auto" ColumnSpacing="12">
+            <Picker Title="Year" ItemsSource="{Binding Years}" SelectedIndex="{Binding SelectedYearIndex}" />
+            <Picker Grid.Column="1" Title="County" ItemsSource="{Binding Counties}"
+                    SelectedItem="{Binding SelectedCounty}" ItemDisplayBinding="{Binding Name, x:DataType=c:CountyDto}" />
+            <Button Grid.Column="2" Text="Show" Command="{Binding ShowCommand}" />
+        </Grid>
+
+        <Label Grid.Row="1" Text="{Binding Message}" TextColor="{StaticResource Magenta}" />
+
+        <!-- Column headers -->
+        <Grid Grid.Row="2" ColumnDefinitions="80,110,80,80,*" Padding="8,0">
+            <Label Text="Rank" FontAttributes="Bold" />
+            <Label Grid.Column="1" Text="Contest no." FontAttributes="Bold" />
+            <Label Grid.Column="2" Text="County" FontAttributes="Bold" />
+            <Label Grid.Column="3" Text="Score" FontAttributes="Bold" />
+            <Label Grid.Column="4" Text="Weighted" FontAttributes="Bold" />
+        </Grid>
+
+        <!-- The list; more rows are loaded with the button at its end -->
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Rows}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="c:ResultRow">
+                    <Grid ColumnDefinitions="80,110,80,80,*" Padding="8,4">
+                        <Label Text="{Binding Rank, StringFormat='{0:N0}'}" />
+                        <Label Grid.Column="1" Text="{Binding ContestNo}" />
+                        <Label Grid.Column="2" Text="{Binding County}" />
+                        <Label Grid.Column="3" Text="{Binding Score}" />
+                        <Label Grid.Column="4" Text="{Binding WeightedScore, StringFormat='{0:F2}'}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.Footer>
+                <Button Text="Load more" Command="{Binding LoadMoreCommand}" IsVisible="{Binding HasMore}"
+                        Margin="0,12" HorizontalOptions="Center" />
+            </CollectionView.Footer>
+        </CollectionView>
+
+    </Grid>
+
+</ContentPage>
