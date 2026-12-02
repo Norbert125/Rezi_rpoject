@@ -8,7 +8,8 @@ public static class AuthEndpoints
 {
     public static void MapAuthEndpoints(this IEndpointRouteBuilder api)
     {
-        var auth = api.MapGroup("/auth").WithTags("Auth");
+        var auth = api.MapGroup("/auth").WithTags("Auth")
+            .RequireRateLimiting("auth");   // at most 10 calls per minute per client (slows password guessing)
 
         // Built into ASP.NET Core Identity: POST /register, POST /login?useCookies=true, and more.
         auth.MapIdentityApi<IdentityUser>();

@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Rezi.Api;
@@ -33,8 +34,22 @@ builder.Services.AddIdentityApiEndpoints<IdentityUser>()
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("Admin", policy => policy.RequireRole(AdminSeeder.Role));
 
+// Rate limiting, two policies: "public" for the read-only data, "auth" to slow down password guessing.
+// ponytail: partitioned by client IP; behind a reverse proxy add forwarded headers, or all clients share one IP.
+builder.Services.AddRateLimiter(limiter =>
+{
+    limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    limiter.AddPolicy("public", http => RateLimitPartition.GetSlidingWindowLimiter(ClientIp(http),
+        _ => new SlidingWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1), SegmentsPerWindow = 6 }));
+    limiter.AddPolicy("auth", http => RateLimitPartition.GetFixedWindowLimiter(ClientIp(http),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+});
+
+// Output caching: the public data only changes on import, so answers are cached until then.
+builder.Services.AddOutputCache();
+
 builder.Services.AddProblemDetails();                              // every error is a ProblemDetails
-builder.Services.AddExceptionHandler<DomainExceptionHandler>();    // domain errors → 400
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();    // domain errors → 400 / 404 / 409
 builder.Services.AddValidation();                                  // [Range] etc. → 400 ValidationProblemDetails
 builder.Services.AddOpenApi();
 
@@ -58,14 +73,24 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRateLimiter();
+app.UseOutputCache();
 app.MapDefaultEndpoints();          // /health and /alive
 
 var api = app.MapGroup("/api/v1");
 api.MapAuthEndpoints();
 api.MapImportEndpoints();
-api.MapStandingEndpoints();
-api.MapRankingEndpoints();
 api.MapScoreEndpoints();
+
+// Public, read-only data: rate limited and cached (tag "results", evicted by every import).
+var publicData = api.MapGroup("")
+    .RequireRateLimiting("public")
+    .CacheOutput(policy => policy.Tag(ImportEndpoints.CacheTag));
+publicData.MapStandingEndpoints();
+publicData.MapRankingEndpoints();
+
 app.MapHub<LiveHub>("/hubs/live");
 
 app.Run();
+
+static string ClientIp(HttpContext http) => http.Connection.RemoteIpAddress?.ToString() ?? "unknown";

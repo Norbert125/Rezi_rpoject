@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 using Rezi.Application.Imports;
 using Rezi.Contracts;
 using Rezi.Domain;
@@ -8,7 +9,8 @@ namespace Rezi.Api;
 
 public static class ImportEndpoints
 {
-    const long MaxCsvBytes = 5 * 1024 * 1024;   // a year's ranking is about 400 KB
+    public const string CacheTag = "results";       // the cached public data; cleared after every import
+    const long MaxCsvBytes = 5 * 1024 * 1024;       // a year's ranking is about 400 KB
 
     public static void MapImportEndpoints(this IEndpointRouteBuilder api)
     {
@@ -20,22 +22,26 @@ public static class ImportEndpoints
         // POST /api/v1/imports/rankings   form fields: year, file
         imports.MapPost("/rankings", async (
                 [FromForm, Range(2000, 2100)] int year, IFormFile file, RankingImporter importer, NewYearAlerts alerts,
-                CancellationToken ct) =>
+                IOutputCacheStore cache, CancellationToken ct) =>
             {
                 CheckCsvFile(file);
                 await using var stream = file.OpenReadStream();
                 var rows = await importer.ImportAsync(year, stream, ct);
-                await alerts.SendAsync(year, ct);   // SignalR: tell users with saved scores their new rank
+                await cache.EvictByTagAsync(CacheTag, ct);   // cached standings and lists are now out of date
+                await alerts.SendAsync(year, ct);            // SignalR: tell users with saved scores their new rank
                 return TypedResults.Ok(new ImportResult(year, rows));
             });
 
         // POST /api/v1/imports/places   form fields: year, file
         imports.MapPost("/places", async (
-                [FromForm, Range(2000, 2100)] int year, IFormFile file, PlacesImporter importer, CancellationToken ct) =>
+                [FromForm, Range(2000, 2100)] int year, IFormFile file, PlacesImporter importer,
+                IOutputCacheStore cache, CancellationToken ct) =>
             {
                 CheckCsvFile(file);
                 await using var stream = file.OpenReadStream();
-                return TypedResults.Ok(new ImportResult(year, await importer.ImportAsync(year, stream, ct)));
+                var rows = await importer.ImportAsync(year, stream, ct);
+                await cache.EvictByTagAsync(CacheTag, ct);
+                return TypedResults.Ok(new ImportResult(year, rows));
             });
     }
 
