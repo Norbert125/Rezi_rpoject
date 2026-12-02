@@ -75,6 +75,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRateLimiter();
+app.UseAuthentication();    // explicit, so it runs after UseStatusCodePages (401/403 then get a body too)
+app.UseAuthorization();
 app.UseOutputCache();
 app.MapDefaultEndpoints();          // /health and /alive
 
