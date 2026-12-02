@@ -107,13 +107,13 @@ Points refer to the course's point system. Status is updated as features are fin
 | 2.5a | SignalR server push (new-year rank alerts) | `Rezi.Api` hub | planned |
 | 3.1a | ASP.NET Core Identity with cookie authentication | `Rezi.Api` | planned |
 | 3.2c | Users can only see and change their own saved scores | saved scores | planned |
-| 3.3d | Safe file upload (size, type, content checks) | imports | planned |
-| 5.1b | PostgreSQL with EF Core | `Rezi.Infrastructure` | planned |
+| 3.3d | Safe file upload (size, type, content checks) | `Rezi.Api/ImportEndpoints.cs` | in progress |
+| 5.1b | PostgreSQL with EF Core | `Rezi.Infrastructure` | done |
 | 5.2d | Keyset pagination on the ranking list | `/results` | planned |
-| 5.3e | Import runs in one transaction | imports | planned |
-| 6.3a | At least 10 automated tests | `Rezi.Tests` | planned |
+| 5.3e | Import runs in one transaction | `Rezi.Application/Imports/RankingImporter.cs` | done |
+| 6.3a | At least 10 automated tests | `Rezi.Tests` | in progress |
 | 6.3e | Integration tests with WebApplicationFactory | `Rezi.Tests` | planned |
-| 6.6b | Nullable reference types enforced, warnings as errors | `Directory.Build.props` | planned |
+| 6.6b | Nullable reference types enforced, warnings as errors | `Directory.Build.props` | done |
 | 7e | Clean Architecture layering | solution | planned |
 
 Also in the code (not claimed unless needed): rate limiting with two policies (2.1e), exception
