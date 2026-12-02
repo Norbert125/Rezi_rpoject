@@ -1,6 +1,6 @@
 ---
 type: doc
-status: draft
+status: active
 tags: [rezi, readme, rezidentiat, dotnet]
 relatedTo: [rezi-project]
 ---
@@ -17,9 +17,10 @@ You enter an exam score and it shows where that score would have placed you:
   places per specialty that year
 
 Logged-in users can save scores and get a live notification with their new rank when a new year's
-results are imported.
+results are imported. Admins import the yearly data.
 
-> Status: in development. The requirement table below shows what is done.
+**App tabs:** Score · Ranking (full list, page by page) · Specialties (places per year) ·
+My scores · Admin (imports) · Account (log in / register).
 
 ## Architecture
 
@@ -39,11 +40,11 @@ The server follows Clean Architecture. Dependencies point inward:
 
 | Project | Responsibility |
 |---|---|
-| `Rezi.Domain` | Entities, domain exceptions, the standing calculation (no EF Core, no HTTP) |
-| `Rezi.Application` | Use cases: standing, ranking list, imports, saved scores; CSV parsers |
-| `Rezi.Infrastructure` | EF Core `AppDbContext` for PostgreSQL, migrations, county seed data |
+| `Rezi.Domain` | Entities, domain exceptions, the standing and places calculations (no EF Core, no HTTP) |
+| `Rezi.Application` | Use cases: standing, ranking list, specialties, imports, saved scores; CSV parsers |
+| `Rezi.Infrastructure` | EF Core `AppDbContext` for PostgreSQL (incl. Identity tables), migrations, county seed |
 | `Rezi.Contracts` | Request/response types shared by the API and the MAUI app |
-| `Rezi.Api` | Minimal-API endpoints, Identity, SignalR hub, error handling, rate limiting |
+| `Rezi.Api` | Minimal-API endpoints, Identity, SignalR hub, error handling, rate limiting, output cache |
 | `Rezi` | .NET MAUI client (MVVM with CommunityToolkit.Mvvm); talks only to the API |
 | `Rezi.AppHost`, `Rezi.ServiceDefaults` | Aspire orchestration, OpenTelemetry, health checks |
 | `Rezi.Tests` | xUnit unit tests and integration tests against a real PostgreSQL |
@@ -52,11 +53,15 @@ The server follows Clean Architecture. Dependencies point inward:
 score` (ties share the better rank). The same count runs per county. "Enough for a place" compares
 the rank with the total number of places that year, assuming everyone ahead takes one place.
 
+**Main endpoints** (`/api/v1`): `GET /standing?score`, `GET /results?year&county&afterRank`,
+`GET /specialties`, `GET /meta`, `GET|POST|DELETE /scores`, `POST /imports/rankings|places` (admin),
+`/auth/*` (register, login, logout, me). SignalR hub: `/hubs/live`.
+
 ## Tech stack
 
 .NET 10 · ASP.NET Core minimal APIs · EF Core + Npgsql (PostgreSQL) · ASP.NET Core Identity ·
 SignalR · OpenAPI + Scalar · .NET Aspire · .NET MAUI + CommunityToolkit.Mvvm · xUnit +
-Testcontainers
+WebApplicationFactory + Testcontainers
 
 ## Running it
 
@@ -73,12 +78,17 @@ Testcontainers
    dotnet user-secrets set "Admin:Email" "admin@rezi.local" --project Rezi.Api
    dotnet user-secrets set "Admin:Password" "<choose a password>" --project Rezi.Api
    ```
+   The password needs an uppercase letter, a digit and a symbol.
 3. In Visual Studio, set **multiple startup projects**: `Rezi.AppHost` and `Rezi`. Press F5.
    The Aspire dashboard opens with PostgreSQL and the API; migrations run automatically.
-4. In the app, log in with the admin account, open **Admin**, and import the data (below).
+4. In the app, log in with the admin account (**Account** tab), open **Admin**, and import the data
+   (below).
 5. API documentation: `https://localhost:7279/scalar`.
 
-**Tests:** `dotnet test` (Docker must be running).
+**Tests:** `dotnet test` runs 26 tests (Docker must be running): unit tests for the standing and
+places calculations and both CSV parsers, plus integration tests that start the real API against a
+throwaway PostgreSQL container (import → standing, admin-only import, one user cannot delete another
+user's score, validation errors).
 
 ## Data
 
@@ -91,18 +101,19 @@ stores names; only rank, contest number, county and scores are imported.
 | Places, one per year | `locuri` PDF from rezidentiat.ms.ro (MEDICINĂ table), converted to CSV | needs the `Specialitate` and `Total` columns |
 
 The year is chosen when uploading. Importing a year again replaces it in one transaction.
+Imported so far: rankings 2023–2025, places 2024–2026.
 
 ## Implemented requirements
 
-Points refer to the course's point system. Status is updated as features are finished.
+Points refer to the course's point system.
 
 | § | Requirement | Where | Status |
 |---|---|---|---|
-| 1.7a | Git repository with meaningful history | this repo | in progress |
-| 1.7b | README: how to run, architecture, requirement list | this file | in progress |
-| 2.1a | REST: proper methods, status codes, resources | `Rezi.Api` endpoints | planned |
-| 2.2a, b | OpenAPI description + Scalar UI | `Rezi.Api` | planned |
-| 2.3a | Central error handling with ProblemDetails (400 / 404 / 409) | `Rezi.Api/DomainExceptionHandler.cs` | done |
+| 1.7a | Git repository with meaningful history | this repo | done |
+| 1.7b | README: how to run, architecture, requirement list | this file | done |
+| 2.1a | REST: proper methods, status codes (200/201/204/400/401/403/404/409/429), resources | `Rezi.Api/*Endpoints.cs` | done |
+| 2.2a, b | OpenAPI description + Scalar UI | `Rezi.Api/Program.cs` | done |
+| 2.3a | Central error handling with ProblemDetails | `Rezi.Api/DomainExceptionHandler.cs` | done |
 | 2.3b | Validation of all input, ValidationProblemDetails | endpoint parameters, `SaveScoreRequest`, CSV parsers | done |
 | 2.5a | SignalR server push (new-year rank alerts) | `Rezi.Api/LiveHub.cs`, `Rezi/LiveClient.cs` | done |
 | 3.1a | ASP.NET Core Identity with cookie authentication | `Rezi.Api/AuthEndpoints.cs`, `AdminSeeder.cs` | done |
@@ -111,12 +122,14 @@ Points refer to the course's point system. Status is updated as features are fin
 | 5.1b | PostgreSQL with EF Core | `Rezi.Infrastructure` | done |
 | 5.2d | Keyset pagination on the ranking list | `Rezi.Application/RankingService.cs` | done |
 | 5.3e | Import runs in one transaction | `Rezi.Application/Imports/RankingImporter.cs` | done |
-| 6.3a | At least 10 automated tests | `Rezi.Tests` | in progress |
-| 6.3e | Integration tests with WebApplicationFactory | `Rezi.Tests` | planned |
+| 6.3a | At least 10 automated tests (26) | `Rezi.Tests` | done |
+| 6.3e | Integration tests with WebApplicationFactory | `Rezi.Tests/ApiTests.cs` | done |
 | 6.6b | Nullable reference types enforced, warnings as errors | `Directory.Build.props` | done |
-| 7e | Clean Architecture layering | solution | planned |
+| 7e | Clean Architecture layering | solution | done |
 
-Also in the code (not claimed unless needed): rate limiting with two policies (2.1e), exception
-hierarchy (2.3c), admin role (3.2a), secrets outside the repository (3.3c), indexes (5.1e), DTO
-projection (5.2c), HasData seeding (5.4a), output caching with eviction (9i, 9f), Aspire (10.1a, b),
-Testcontainers (6.3d), edge-case tests (6.3h), OpenTelemetry (6.4f), health checks (6.6a).
+Also in the code (not claimed unless needed): rate limiting with two policies, `public` and `auth`
+(2.1e, `Program.cs`) · exception hierarchy (2.3c) · admin role (3.2a) · secrets outside the
+repository (3.3c) · indexes (5.1e) · DTO projection (5.2c) · HasData county seed (5.4a) · output
+caching with eviction on import (9i, 9f) · Aspire AppHost with PostgreSQL (10.1a, b) · Testcontainers
+(6.3d) · bad and edge-case input tests (6.3h) · OpenTelemetry (6.4f) · health check with the database
+(6.6a).
