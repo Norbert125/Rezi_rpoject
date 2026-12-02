@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Rezi"
+             x:Class="Rezi.AdminPage"
+             x:DataType="local:AdminViewModel"
+             Title="Admin">
+
+    <VerticalStackLayout Padding="24" Spacing="12" MaximumWidthRequest="420">
+
+        <Label Text="Import data" Style="{StaticResource SubHeadline}" />
+
+        <VerticalStackLayout Spacing="12" IsEnabled="{Binding IsAdmin}">
+            <Label Text="Year of the file" />
+            <Entry Text="{Binding Year}" Keyboard="Numeric" />
+            <Button Text="Import ranking CSV…" Command="{Binding ImportRankingsCommand}" />
+            <Button Text="Import places CSV…" Command="{Binding ImportPlacesCommand}" />
+            <Label Text="Importing a year again replaces it." FontSize="12" />
+        </VerticalStackLayout>
+
+        <Label Text="{Binding Message}" FontAttributes="Bold" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

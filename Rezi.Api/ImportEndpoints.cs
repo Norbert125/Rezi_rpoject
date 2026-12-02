@@ -13,7 +13,8 @@ public static class ImportEndpoints
     public static void MapImportEndpoints(this IEndpointRouteBuilder api)
     {
         var imports = api.MapGroup("/imports").WithTags("Imports")
-            .DisableAntiforgery()   // the client is a native app, not a browser form
+            .RequireAuthorization("Admin")   // only admins may replace data
+            .DisableAntiforgery()            // the client is a native app, not a browser form
             .ProducesProblem(StatusCodes.Status400BadRequest);
 
         // POST /api/v1/imports/rankings   form fields: year, file

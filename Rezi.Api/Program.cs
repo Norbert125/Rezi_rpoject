@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Rezi.Api;
 using Rezi.Application;
@@ -21,6 +22,13 @@ builder.Services.AddScoped<RankingService>();
 builder.Services.AddScoped<PlacesImporter>();
 builder.Services.AddScoped<SpecialtiesService>();
 
+// ASP.NET Core Identity: users and roles in PostgreSQL, login with a cookie.
+builder.Services.AddIdentityApiEndpoints<IdentityUser>()
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<AppDbContext>();
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("Admin", policy => policy.RequireRole(AdminSeeder.Role));
+
 builder.Services.AddProblemDetails();                              // every error is a ProblemDetails
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();    // domain errors → 400
 builder.Services.AddValidation();                                  // [Range] etc. → 400 ValidationProblemDetails
@@ -30,12 +38,17 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 
-if (app.Environment.IsDevelopment())
+using (var scope = app.Services.CreateScope())
 {
-    // Create/upgrade the database tables (and the county seed) on startup.
-    using (var scope = app.Services.CreateScope())
+    // In development: create/upgrade the database tables (and the county seed) on startup.
+    if (app.Environment.IsDevelopment())
         await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 
+    await AdminSeeder.SeedAsync(scope.ServiceProvider, app.Configuration, app.Logger);
+}
+
+if (app.Environment.IsDevelopment())
+{
     app.MapOpenApi();               // /openapi/v1.json
     app.MapScalarApiReference();    // /scalar
 }
@@ -44,6 +57,7 @@ app.UseHttpsRedirection();
 app.MapDefaultEndpoints();          // /health and /alive
 
 var api = app.MapGroup("/api/v1");
+api.MapAuthEndpoints();
 api.MapImportEndpoints();
 api.MapStandingEndpoints();
 api.MapRankingEndpoints();

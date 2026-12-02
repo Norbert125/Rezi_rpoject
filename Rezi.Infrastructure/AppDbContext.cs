@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Rezi.Application;
 using Rezi.Domain;
 
 namespace Rezi.Infrastructure;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IAppDb
+// IdentityDbContext adds the ASP.NET Core Identity tables (AspNetUsers, AspNetRoles, ...).
+public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<IdentityUser>(options), IAppDb
 {
     public DbSet<County> Counties => Set<County>();
     public DbSet<Result> Results => Set<Result>();
@@ -13,6 +16,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        base.OnModelCreating(model);   // the Identity tables
+
         model.Entity<County>(county =>
         {
             county.HasIndex(c => c.Code).IsUnique();

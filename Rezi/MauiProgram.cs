@@ -19,6 +19,10 @@ public static class MauiProgram {
         builder.Services.AddTransient<RankingPage>();
         builder.Services.AddTransient<SpecialtiesViewModel>();
         builder.Services.AddTransient<SpecialtiesPage>();
+        builder.Services.AddTransient<AdminViewModel>();
+        builder.Services.AddTransient<AdminPage>();
+        builder.Services.AddTransient<AccountViewModel>();
+        builder.Services.AddTransient<AccountPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();

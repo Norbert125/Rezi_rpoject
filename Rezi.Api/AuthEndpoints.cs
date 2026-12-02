@@ -1,0 +1,29 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Identity;
+using Rezi.Contracts;
+
+namespace Rezi.Api;
+
+public static class AuthEndpoints
+{
+    public static void MapAuthEndpoints(this IEndpointRouteBuilder api)
+    {
+        var auth = api.MapGroup("/auth").WithTags("Auth");
+
+        // Built into ASP.NET Core Identity: POST /register, POST /login?useCookies=true, and more.
+        auth.MapIdentityApi<IdentityUser>();
+
+        // POST /api/v1/auth/logout → deletes the login cookie.
+        auth.MapPost("/logout", async (SignInManager<IdentityUser> signIn) =>
+            {
+                await signIn.SignOutAsync();
+                return TypedResults.NoContent();
+            })
+            .RequireAuthorization();
+
+        // GET /api/v1/auth/me → who is logged in, and whether they are an admin.
+        auth.MapGet("/me", (ClaimsPrincipal user) =>
+                new MeResponse(user.Identity?.Name ?? "", user.IsInRole(AdminSeeder.Role)))
+            .RequireAuthorization();
+    }
+}
