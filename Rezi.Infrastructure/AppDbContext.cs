@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Result> Results => Set<Result>();
     public DbSet<Specialty> Specialties => Set<Specialty>();
     public DbSet<Seat> Seats => Set<Seat>();
+    public DbSet<SavedScore> SavedScores => Set<SavedScore>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -35,5 +36,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 
         model.Entity<Specialty>().HasIndex(s => s.Name).IsUnique();
         model.Entity<Seat>().HasIndex(s => new { s.Year, s.SpecialtyId }).IsUnique();   // one count per specialty per year
+
+        model.Entity<SavedScore>(saved =>
+        {
+            saved.Property(s => s.Label).HasMaxLength(40);
+            saved.HasIndex(s => new { s.UserId, s.Label }).IsUnique();     // labels are unique per user
+            saved.HasOne<IdentityUser>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
     }
 }

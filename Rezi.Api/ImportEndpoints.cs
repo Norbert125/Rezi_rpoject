@@ -19,11 +19,14 @@ public static class ImportEndpoints
 
         // POST /api/v1/imports/rankings   form fields: year, file
         imports.MapPost("/rankings", async (
-                [FromForm, Range(2000, 2100)] int year, IFormFile file, RankingImporter importer, CancellationToken ct) =>
+                [FromForm, Range(2000, 2100)] int year, IFormFile file, RankingImporter importer, NewYearAlerts alerts,
+                CancellationToken ct) =>
             {
                 CheckCsvFile(file);
                 await using var stream = file.OpenReadStream();
-                return TypedResults.Ok(new ImportResult(year, await importer.ImportAsync(year, stream, ct)));
+                var rows = await importer.ImportAsync(year, stream, ct);
+                await alerts.SendAsync(year, ct);   // SignalR: tell users with saved scores their new rank
+                return TypedResults.Ok(new ImportResult(year, rows));
             });
 
         // POST /api/v1/imports/places   form fields: year, file

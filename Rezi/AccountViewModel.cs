@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Rezi;
 
-public partial class AccountViewModel(ApiClient api) : ObservableObject {
+public partial class AccountViewModel(ApiClient api, LiveClient live) : ObservableObject {
     [ObservableProperty]
     public partial string Email { get; set; } = "";
 
@@ -37,6 +37,7 @@ public partial class AccountViewModel(ApiClient api) : ObservableObject {
 
     [RelayCommand]
     async Task Logout() {
+        await live.StopAsync();
         await api.LogoutAsync();
         Refresh();
     }
@@ -50,6 +51,7 @@ public partial class AccountViewModel(ApiClient api) : ObservableObject {
             Message = await action() ?? "";
             Password = "";
             Refresh();
+            if (IsLoggedIn) await live.StartAsync();   // listen for new-year alerts
         }
         catch (HttpRequestException) {
             Message = "The API is not reachable. Is Rezi.AppHost running?";

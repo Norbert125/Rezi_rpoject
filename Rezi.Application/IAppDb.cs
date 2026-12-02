@@ -12,6 +12,7 @@ public interface IAppDb
     DbSet<Result> Results { get; }
     DbSet<Specialty> Specialties { get; }
     DbSet<Seat> Seats { get; }
+    DbSet<SavedScore> SavedScores { get; }
     DatabaseFacade Database { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

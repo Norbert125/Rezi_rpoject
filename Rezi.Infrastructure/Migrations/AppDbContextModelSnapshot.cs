@@ -563,6 +563,37 @@ namespace Rezi.Infrastructure.Migrations
                     b.ToTable("Results");
                 });
 
+            modelBuilder.Entity("Rezi.Domain.SavedScore", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Label")
+                        .IsUnique();
+
+                    b.ToTable("SavedScores");
+                });
+
             modelBuilder.Entity("Rezi.Domain.Seat", b =>
                 {
                     b.Property<int>("Id")
@@ -670,6 +701,15 @@ namespace Rezi.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("County");
+                });
+
+            modelBuilder.Entity("Rezi.Domain.SavedScore", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Rezi.Domain.Seat", b =>

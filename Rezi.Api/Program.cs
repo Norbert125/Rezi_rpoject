@@ -21,6 +21,10 @@ builder.Services.AddScoped<StandingService>();
 builder.Services.AddScoped<RankingService>();
 builder.Services.AddScoped<PlacesImporter>();
 builder.Services.AddScoped<SpecialtiesService>();
+builder.Services.AddScoped<SavedScoreService>();
+builder.Services.AddScoped<NewYearAlerts>();
+builder.Services.AddSingleton(TimeProvider.System);   // "now", replaceable in tests
+builder.Services.AddSignalR();
 
 // ASP.NET Core Identity: users and roles in PostgreSQL, login with a cookie.
 builder.Services.AddIdentityApiEndpoints<IdentityUser>()
@@ -61,5 +65,7 @@ api.MapAuthEndpoints();
 api.MapImportEndpoints();
 api.MapStandingEndpoints();
 api.MapRankingEndpoints();
+api.MapScoreEndpoints();
+app.MapHub<LiveHub>("/hubs/live");
 
 app.Run();

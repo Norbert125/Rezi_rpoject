@@ -13,6 +13,9 @@ public static class MauiProgram {
             });
 
         builder.Services.AddSingleton<ApiClient>();
+        builder.Services.AddSingleton<LiveClient>();
+        builder.Services.AddTransient<MyScoresViewModel>();
+        builder.Services.AddTransient<MyScoresPage>();
         builder.Services.AddTransient<ScoreViewModel>();
         builder.Services.AddTransient<ScorePage>();
         builder.Services.AddTransient<RankingViewModel>();

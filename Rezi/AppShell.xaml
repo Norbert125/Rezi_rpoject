@@ -10,6 +10,7 @@
         <ShellContent Title="Score" ContentTemplate="{DataTemplate local:ScorePage}" Route="score" />
         <ShellContent Title="Ranking" ContentTemplate="{DataTemplate local:RankingPage}" Route="ranking" />
         <ShellContent Title="Specialties" ContentTemplate="{DataTemplate local:SpecialtiesPage}" Route="specialties" />
+        <ShellContent Title="My scores" ContentTemplate="{DataTemplate local:MyScoresPage}" Route="myscores" />
         <ShellContent Title="Admin" ContentTemplate="{DataTemplate local:AdminPage}" Route="admin" />
         <ShellContent Title="Account" ContentTemplate="{DataTemplate local:AccountPage}" Route="account" />
     </TabBar>

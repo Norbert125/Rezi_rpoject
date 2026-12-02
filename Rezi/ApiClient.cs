@@ -9,12 +9,32 @@ namespace Rezi;
 // (kept in the CookieContainer) is shared by every page until the app closes.
 public class ApiClient {
     // ponytail: fixed dev address of Rezi.Api (its "https" launch profile); make it configurable when deployed
-    readonly HttpClient http = new(new HttpClientHandler { CookieContainer = new CookieContainer() }) {
-        BaseAddress = new Uri("https://localhost:7279/api/v1/")
-    };
+    public static readonly Uri Server = new("https://localhost:7279/");
+
+    readonly HttpClient http;
+
+    public ApiClient() {
+        http = new HttpClient(new HttpClientHandler { CookieContainer = Cookies }) { BaseAddress = new Uri(Server, "api/v1/") };
+    }
+
+    // The login cookie lives here; the SignalR connection (LiveClient) sends the same cookie.
+    public CookieContainer Cookies { get; } = new();
 
     // Who is logged in; null = nobody.
     public MeResponse? CurrentUser { get; private set; }
+
+    public Task<List<SavedScoreDto>> GetScoresAsync() => Get<List<SavedScoreDto>>("scores");
+
+    // Returns null on success, otherwise a message to show.
+    public async Task<string?> AddScoreAsync(string label, int score) {
+        var response = await http.PostAsJsonAsync("scores", new SaveScoreRequest { Label = label, Score = score });
+        return response.IsSuccessStatusCode ? null : await ErrorText(response);
+    }
+
+    public async Task<string?> DeleteScoreAsync(int id) {
+        var response = await http.DeleteAsync($"scores/{id}");
+        return response.IsSuccessStatusCode ? null : await ErrorText(response);
+    }
 
     public Task<StandingResponse> GetStandingAsync(int score) => Get<StandingResponse>($"standing?score={score}");
 

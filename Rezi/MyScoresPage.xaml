@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Rezi"
+             x:Class="Rezi.MyScoresPage"
+             x:DataType="local:MyScoresViewModel"
+             Title="My scores">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="12" MaximumWidthRequest="800">
+
+            <Label Text="Save a score to follow it" Style="{StaticResource SubHeadline}" />
+
+            <!-- Add form -->
+            <Grid ColumnDefinitions="*,90,Auto" ColumnSpacing="12">
+                <Entry Placeholder="Name, e.g. My mock exam" Text="{Binding Label}" />
+                <Entry Grid.Column="1" Text="{Binding Score, StringFormat='{0:F0}'}" Keyboard="Numeric" />
+                <Button Grid.Column="2" Text="Save" Command="{Binding AddCommand}" />
+            </Grid>
+
+            <Label Text="{Binding Message}" TextColor="{StaticResource Magenta}" />
+
+            <!-- Saved scores with their rank in every year -->
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Scores}" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="local:SavedScoreRow">
+                        <Border Padding="16,10" StrokeShape="RoundRectangle 12">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <VerticalStackLayout>
+                                    <Label FontAttributes="Bold">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding Label}" />
+                                                <Span Text="{Binding Score, StringFormat='  ({0})'}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                    <Label Text="{Binding Ranks}" FontSize="13" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Text="Delete" VerticalOptions="Center"
+                                        Command="{Binding DeleteCommand, Source={RelativeSource AncestorType={x:Type local:MyScoresViewModel}}, x:DataType=local:MyScoresViewModel}"
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
