@@ -13,8 +13,8 @@ public static class MauiProgram {
             });
 
         builder.Services.AddSingleton<ApiClient>();
-        builder.Services.AddTransient<MainViewModel>();
-        builder.Services.AddTransient<MainPage>();
+        builder.Services.AddTransient<ScoreViewModel>();
+        builder.Services.AddTransient<ScorePage>();
 
 #if DEBUG
         builder.Logging.AddDebug();

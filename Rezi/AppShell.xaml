@@ -6,9 +6,8 @@
     xmlns:local="clr-namespace:Rezi"
     Title="Rezi">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <TabBar>
+        <ShellContent Title="Score" ContentTemplate="{DataTemplate local:ScorePage}" Route="score" />
+    </TabBar>
 
 </Shell>

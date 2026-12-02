@@ -16,6 +16,7 @@ builder.AddNpgsqlDbContext<AppDbContext>("rezidb");
 builder.Services.AddScoped<IAppDb>(sp => sp.GetRequiredService<AppDbContext>());
 
 builder.Services.AddScoped<RankingImporter>();
+builder.Services.AddScoped<StandingService>();
 
 builder.Services.AddProblemDetails();                              // every error is a ProblemDetails
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();    // domain errors → 400
@@ -41,5 +42,6 @@ app.MapDefaultEndpoints();          // /health and /alive
 
 var api = app.MapGroup("/api/v1");
 api.MapImportEndpoints();
+api.MapStandingEndpoints();
 
 app.Run();

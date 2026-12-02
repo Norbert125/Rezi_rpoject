@@ -41,4 +41,12 @@
     <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
     <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
     <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+
+    <!-- Standing bands (light / dark variants) -->
+    <Color x:Key="BandGreenLight">#C8EBC9</Color>
+    <Color x:Key="BandGreenDark">#2E5E30</Color>
+    <Color x:Key="BandAmberLight">#FBE3B0</Color>
+    <Color x:Key="BandAmberDark">#6B4E12</Color>
+    <Color x:Key="BandGrayLight">#E6E6E6</Color>
+    <Color x:Key="BandGrayDark">#3A3A3A</Color>
 </ResourceDictionary>
