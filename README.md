@@ -88,7 +88,7 @@ stores names; only rank, contest number, county and scores are imported.
 | File | Source | Format |
 |---|---|---|
 | Ranking, one per year | official classification (rezidentiat.ms.ro), CSV | `Pozitie,Nr_Concurs,Judet,Nume_Prenume,Scor_Simplu,Scor_Ponderat,source_file` |
-| Places, one per year | `locuri` PDF from rezidentiat.ms.ro, converted to CSV in Excel | needs the `Specialitate` and `Total` columns |
+| Places, one per year | `locuri` PDF from rezidentiat.ms.ro (MEDICINĂ table), converted to CSV | needs the `Specialitate` and `Total` columns |
 
 The year is chosen when uploading. Importing a year again replaces it in one transaction.
 
