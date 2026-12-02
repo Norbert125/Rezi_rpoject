@@ -1,10 +1,3 @@
----
-type: doc
-status: active
-tags: [rezi, readme, rezidentiat, dotnet]
-relatedTo: [rezi-project]
----
-
 # Rezi
 
 ![CI](https://github.com/Norbert125/Rezi_rpoject/actions/workflows/ci.yml/badge.svg)

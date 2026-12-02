@@ -1,10 +1,3 @@
----
-type: doc
-status: active
-tags: [rezi, linux, setup, aspire, docker, dotnet]
-relatedTo: [rezi-project]
----
-
 # Running Rezi on Linux
 
 ## What runs on Linux, and what does not
