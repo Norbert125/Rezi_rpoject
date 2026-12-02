@@ -109,7 +109,7 @@ Points refer to the course's point system. Status is updated as features are fin
 | 3.2c | Users can only see and change their own saved scores | saved scores | planned |
 | 3.3d | Safe file upload (size, type, content checks) | `Rezi.Api/ImportEndpoints.cs` | in progress |
 | 5.1b | PostgreSQL with EF Core | `Rezi.Infrastructure` | done |
-| 5.2d | Keyset pagination on the ranking list | `/results` | planned |
+| 5.2d | Keyset pagination on the ranking list | `Rezi.Application/RankingService.cs` | done |
 | 5.3e | Import runs in one transaction | `Rezi.Application/Imports/RankingImporter.cs` | done |
 | 6.3a | At least 10 automated tests | `Rezi.Tests` | in progress |
 | 6.3e | Integration tests with WebApplicationFactory | `Rezi.Tests` | planned |
