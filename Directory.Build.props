@@ -1,0 +1,8 @@
+<Project>
+  <!-- Applies to every project in the repo (PDF §6.6b). -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

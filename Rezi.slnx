@@ -1,0 +1,11 @@
+<Solution>
+  <Project Path="Rezi.Api/Rezi.Api.csproj" />
+  <Project Path="Rezi.AppHost/Rezi.AppHost.csproj" />
+  <Project Path="Rezi.Application/Rezi.Application.csproj" />
+  <Project Path="Rezi.Contracts/Rezi.Contracts.csproj" />
+  <Project Path="Rezi.Domain/Rezi.Domain.csproj" />
+  <Project Path="Rezi.Infrastructure/Rezi.Infrastructure.csproj" />
+  <Project Path="Rezi.ServiceDefaults/Rezi.ServiceDefaults.csproj" />
+  <Project Path="Rezi.Tests/Rezi.Tests.csproj" />
+  <Project Path="Rezi/Rezi.csproj" />
+</Solution>
