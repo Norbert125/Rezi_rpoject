@@ -107,7 +107,7 @@ Points refer to the course's point system. Status is updated as features are fin
 | 2.5a | SignalR server push (new-year rank alerts) | `Rezi.Api` hub | planned |
 | 3.1a | ASP.NET Core Identity with cookie authentication | `Rezi.Api/AuthEndpoints.cs`, `AdminSeeder.cs` | done |
 | 3.2c | Users can only see and change their own saved scores | saved scores | planned |
-| 3.3d | Safe file upload (size, type, content checks) | `Rezi.Api/ImportEndpoints.cs` | in progress |
+| 3.3d | Safe file upload (admin only; size, type, content checks) | `Rezi.Api/ImportEndpoints.cs` | done |
 | 5.1b | PostgreSQL with EF Core | `Rezi.Infrastructure` | done |
 | 5.2d | Keyset pagination on the ranking list | `Rezi.Application/RankingService.cs` | done |
 | 5.3e | Import runs in one transaction | `Rezi.Application/Imports/RankingImporter.cs` | done |
