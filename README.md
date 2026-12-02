@@ -101,7 +101,9 @@ stores names; only rank, contest number, county and scores are imported.
 | Places, one per year | `locuri` PDF from rezidentiat.ms.ro (MEDICINĂ table), converted to CSV | needs the `Specialitate` and `Total` columns |
 
 The year is chosen when uploading. Importing a year again replaces it in one transaction.
-Imported so far: rankings 2023–2025, places 2024–2026.
+Imported so far: rankings 2023–2026, places 2024–2026. The 2026 ranking was converted from the
+official classification PDF; it has no contest number, so the number of the result code is used
+(`M6547` → 6547), which is also unique per candidate.
 
 ## Implemented requirements
 
