@@ -14,21 +14,34 @@ public class StandingService(IAppDb db)
             .Select(r => new { r.Year, r.Score, r.County!.Code, r.County.Name })
             .ToListAsync(ct);
 
+        // Total places per year (sum over all specialties).
+        var placesPerYear = await db.Seats
+            .GroupBy(s => s.Year)
+            .Select(g => new { Year = g.Key, Total = g.Sum(s => s.Count) })
+            .ToDictionaryAsync(p => p.Year, p => p.Total, ct);
+
         var years = rows
             .GroupBy(r => r.Year)
             .OrderBy(year => year.Key)
-            .Select(year => new YearStanding(
-                year.Key,
-                ToDto(Standing.Of(score, year.Select(r => r.Score).ToList())),
-                year.GroupBy(r => (r.Code, r.Name))
-                    .OrderBy(county => county.Key.Name)
-                    .Select(county => new CountyStanding(county.Key.Code, county.Key.Name,
-                        ToDto(Standing.Of(score, county.Select(r => r.Score).ToList()))))
-                    .ToList()))
+            .Select(year =>
+            {
+                var national = Standing.Of(score, year.Select(r => r.Score).ToList());
+                return new YearStanding(
+                    year.Key,
+                    ToDto(national),
+                    year.GroupBy(r => (r.Code, r.Name))
+                        .OrderBy(county => county.Key.Name)
+                        .Select(county => new CountyStanding(county.Key.Code, county.Key.Name,
+                            ToDto(Standing.Of(score, county.Select(r => r.Score).ToList()))))
+                        .ToList(),
+                    placesPerYear.TryGetValue(year.Key, out var places) ? ToDto(PlacesCheck.Of(national.Rank, places)) : null);
+            })
             .ToList();
 
         return new StandingResponse(score, years);
     }
 
     static StandingDto ToDto(Standing s) => new(s.Ahead, s.Rank, s.Total, s.BetterThan, s.Band.ToString());
+
+    static PlacesDto ToDto(PlacesCheck p) => new(p.Total, p.GotPlace, p.LeftAtYourTurn);
 }

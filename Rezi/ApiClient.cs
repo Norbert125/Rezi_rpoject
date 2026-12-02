@@ -13,6 +13,8 @@ public class ApiClient {
 
     public Task<MetaResponse> GetMetaAsync() => Get<MetaResponse>("meta");
 
+    public Task<SpecialtiesResponse> GetSpecialtiesAsync() => Get<SpecialtiesResponse>("specialties");
+
     public Task<ResultsPage> GetResultsAsync(int year, string? county, int afterRank) =>
         Get<ResultsPage>($"results?year={year}&county={Uri.EscapeDataString(county ?? "")}&afterRank={afterRank}&limit=50");
 

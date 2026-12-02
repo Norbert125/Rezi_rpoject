@@ -67,6 +67,9 @@
                 </Border>
             </Grid>
 
+            <!-- Places check for the selected year (empty when no places were imported) -->
+            <Label Text="{Binding PlacesText}" FontAttributes="Bold" />
+
             <!-- County grid: rows = counties, columns = years, cell = rank / candidates in that county -->
             <Label Text="Your rank inside each county (rank / candidates)" FontAttributes="Bold" />
             <Label Text="Green: better than 75% of that county · Amber: 50–75% · Gray: below 50%" FontSize="12" />

@@ -11,6 +11,10 @@ public static class RankingEndpoints
         api.MapGet("/meta", (RankingService ranking, CancellationToken ct) => ranking.GetMetaAsync(ct))
             .WithTags("Ranking");
 
+        // GET /api/v1/specialties
+        api.MapGet("/specialties", (SpecialtiesService specialties, CancellationToken ct) => specialties.GetAsync(ct))
+            .WithTags("Ranking");
+
         // GET /api/v1/results?year=2025&county=CJ&afterRank=0&limit=50
         api.MapGet("/results", (
                 [Range(2000, 2100)] int year,

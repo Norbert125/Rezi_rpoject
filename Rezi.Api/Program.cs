@@ -18,6 +18,8 @@ builder.Services.AddScoped<IAppDb>(sp => sp.GetRequiredService<AppDbContext>());
 builder.Services.AddScoped<RankingImporter>();
 builder.Services.AddScoped<StandingService>();
 builder.Services.AddScoped<RankingService>();
+builder.Services.AddScoped<PlacesImporter>();
+builder.Services.AddScoped<SpecialtiesService>();
 
 builder.Services.AddProblemDetails();                              // every error is a ProblemDetails
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();    // domain errors → 400

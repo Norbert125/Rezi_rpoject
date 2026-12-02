@@ -10,6 +10,8 @@ public interface IAppDb
 {
     DbSet<County> Counties { get; }
     DbSet<Result> Results { get; }
+    DbSet<Specialty> Specialties { get; }
+    DbSet<Seat> Seats { get; }
     DatabaseFacade Database { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

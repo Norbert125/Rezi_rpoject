@@ -8,6 +8,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<County> Counties => Set<County>();
     public DbSet<Result> Results => Set<Result>();
+    public DbSet<Specialty> Specialties => Set<Specialty>();
+    public DbSet<Seat> Seats => Set<Seat>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -25,5 +27,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             result.HasIndex(r => new { r.Year, r.CountyId, r.Score });      // standing inside a county
             result.HasIndex(r => new { r.Year, r.Rank });                   // ranking list, page by page
         });
+
+        model.Entity<Specialty>().HasIndex(s => s.Name).IsUnique();
+        model.Entity<Seat>().HasIndex(s => new { s.Year, s.SpecialtyId }).IsUnique();   // one count per specialty per year
     }
 }

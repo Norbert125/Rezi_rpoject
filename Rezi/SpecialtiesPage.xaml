@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Rezi"
+             x:Class="Rezi.SpecialtiesPage"
+             x:DataType="local:SpecialtiesViewModel"
+             Title="Specialties">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="8" MaximumWidthRequest="1000">
+
+            <Label Text="Residency places per specialty (Medicină)" Style="{StaticResource SubHeadline}" />
+            <Label Text="{Binding Message}" TextColor="{StaticResource Magenta}" />
+
+            <!-- Header: specialty + one column per year -->
+            <HorizontalStackLayout Spacing="4">
+                <Label Text="Specialty" WidthRequest="380" FontAttributes="Bold" />
+                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Years}" Spacing="4">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="x:Int32">
+                            <Label Text="{Binding .}" WidthRequest="90" HorizontalTextAlignment="End" FontAttributes="Bold" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </HorizontalStackLayout>
+
+            <!-- One row per specialty -->
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}" Spacing="2">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="local:SpecialtyRow">
+                        <HorizontalStackLayout Spacing="4">
+                            <Label Text="{Binding Name}" WidthRequest="380" LineBreakMode="TailTruncation" />
+                            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Cells}" Spacing="4">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Label Text="{Binding .}" WidthRequest="90" HorizontalTextAlignment="End" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </HorizontalStackLayout>
+                        </HorizontalStackLayout>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <!-- Totals -->
+            <HorizontalStackLayout Spacing="4">
+                <Label Text="Total" WidthRequest="380" FontAttributes="Bold" />
+                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Totals}" Spacing="4">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Label Text="{Binding .}" WidthRequest="90" HorizontalTextAlignment="End" FontAttributes="Bold" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </HorizontalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

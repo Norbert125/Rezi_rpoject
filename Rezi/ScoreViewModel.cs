@@ -28,6 +28,15 @@ public partial class ScoreViewModel(ApiClient api) : ObservableObject {
     [ObservableProperty]
     public partial List<CountyRow> Rows { get; set; } = [];
 
+    [ObservableProperty]
+    public partial string PlacesText { get; set; } = "";
+
+    // The places line follows the selected year.
+    partial void OnSelectedYearChanged(YearStanding? value) =>
+        PlacesText = value?.Places is not { } p ? ""
+            : p.GotPlace ? $"{p.Total:N0} residency places in {value.Year}: your rank would have got one ({p.LeftAtYourTurn:N0} still free at your turn)."
+            : $"{p.Total:N0} residency places in {value.Year}: your rank would not have been enough.";
+
     // The slider gives fractions; scores are whole numbers.
     partial void OnScoreChanged(double value) {
         var rounded = Math.Round(value);

@@ -9,6 +9,7 @@
     <TabBar>
         <ShellContent Title="Score" ContentTemplate="{DataTemplate local:ScorePage}" Route="score" />
         <ShellContent Title="Ranking" ContentTemplate="{DataTemplate local:RankingPage}" Route="ranking" />
+        <ShellContent Title="Specialties" ContentTemplate="{DataTemplate local:SpecialtiesPage}" Route="specialties" />
     </TabBar>
 
 </Shell>
