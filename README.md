@@ -7,6 +7,8 @@ relatedTo: [rezi-project]
 
 # Rezi
 
+![CI](https://github.com/Norbert125/Rezi_rpoject/actions/workflows/ci.yml/badge.svg)
+
 Rezi is a .NET 10 app about the Romanian medical residency exam (rezidențiat, domain Medicină).
 You enter an exam score and it shows where that score would have placed you:
 
@@ -91,7 +93,8 @@ See [LINUX.md](LINUX.md) for the full setup.
 **Tests:** `dotnet test` runs 26 tests (Docker must be running): unit tests for the standing and
 places calculations and both CSV parsers, plus integration tests that start the real API against a
 throwaway PostgreSQL container (import → standing, admin-only import, one user cannot delete another
-user's score, validation errors).
+user's score, validation errors). **CI:** GitHub Actions builds the server and runs all tests on
+Linux at every push (`.github/workflows/ci.yml`).
 
 ## Data
 
@@ -136,5 +139,6 @@ Also in the code (not claimed unless needed): rate limiting with two policies, `
 (2.1e, `Program.cs`) · exception hierarchy (2.3c) · admin role (3.2a) · secrets outside the
 repository (3.3c) · indexes (5.1e) · DTO projection (5.2c) · HasData county seed (5.4a) · output
 caching with eviction on import (9i, 9f) · Aspire AppHost with PostgreSQL (10.1a, b) · Testcontainers
-(6.3d) · bad and edge-case input tests (6.3h) · OpenTelemetry (6.4f) · health check with the database
+(6.3d) · bad and edge-case input tests (6.3h) · GitHub Actions build + tests on Linux (6.3g / 10g,
+`.github/workflows/ci.yml`) · OpenTelemetry (6.4f) · health check with the database
 (6.6a).

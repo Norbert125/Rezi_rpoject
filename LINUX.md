@@ -21,9 +21,9 @@ relatedTo: [rezi-project]
 So on Linux you run the full server and use it through **Scalar** in the browser (or `curl`).
 Every feature of the app is an API endpoint, so everything can be tried there.
 
-> These steps use the standard .NET 10, Docker and Aspire tooling. The commands are the same ones
-> used on Windows; the Linux-specific parts (installing, Docker permissions, certificates) follow
-> the official tools' documented behaviour.
+> The build and all 26 tests run on Linux at every push (GitHub Actions, `ubuntu-latest`,
+> `.github/workflows/ci.yml`), so steps 2 and 8 are checked automatically. The install steps
+> follow the official .NET and Docker documentation.
 
 ## 1. Install the tools
 
