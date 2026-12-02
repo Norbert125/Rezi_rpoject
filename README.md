@@ -102,8 +102,8 @@ Points refer to the course's point system. Status is updated as features are fin
 | 1.7b | README: how to run, architecture, requirement list | this file | in progress |
 | 2.1a | REST: proper methods, status codes, resources | `Rezi.Api` endpoints | planned |
 | 2.2a, b | OpenAPI description + Scalar UI | `Rezi.Api` | planned |
-| 2.3a | Central error handling with ProblemDetails | `Rezi.Api` exception handler | planned |
-| 2.3b | Validation of all input, ValidationProblemDetails | `Rezi.Contracts` | planned |
+| 2.3a | Central error handling with ProblemDetails | `Rezi.Api/DomainExceptionHandler.cs` | in progress |
+| 2.3b | Validation of all input, ValidationProblemDetails | endpoint parameters, `RankingCsv` | in progress |
 | 2.5a | SignalR server push (new-year rank alerts) | `Rezi.Api` hub | planned |
 | 3.1a | ASP.NET Core Identity with cookie authentication | `Rezi.Api` | planned |
 | 3.2c | Users can only see and change their own saved scores | saved scores | planned |

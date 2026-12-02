@@ -1,0 +1,41 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
+using Rezi.Application.Imports;
+using Rezi.Contracts;
+using Rezi.Domain;
+
+namespace Rezi.Api;
+
+public static class ImportEndpoints
+{
+    const long MaxCsvBytes = 5 * 1024 * 1024;   // a year's ranking is about 400 KB
+
+    public static void MapImportEndpoints(this IEndpointRouteBuilder api)
+    {
+        var imports = api.MapGroup("/imports").WithTags("Imports");
+
+        // POST /api/v1/imports/rankings   form fields: year, file
+        imports.MapPost("/rankings", async (
+                [FromForm, Range(2000, 2100)] int year,
+                IFormFile file,
+                RankingImporter importer,
+                CancellationToken ct) =>
+            {
+                CheckCsvFile(file);
+                await using var stream = file.OpenReadStream();
+                var rows = await importer.ImportAsync(year, stream, ct);
+                return TypedResults.Ok(new ImportResult(year, rows));
+            })
+            .DisableAntiforgery()   // the client is a native app, not a browser form
+            .ProducesProblem(StatusCodes.Status400BadRequest);
+    }
+
+    // Size and type checks. The content check (exact header line) happens in RankingCsv.
+    static void CheckCsvFile(IFormFile file)
+    {
+        if (file.Length == 0 || file.Length > MaxCsvBytes)
+            throw new DomainValidationException("The file must be between 1 byte and 5 MB.");
+        if (!string.Equals(Path.GetExtension(file.FileName), ".csv", StringComparison.OrdinalIgnoreCase))
+            throw new DomainValidationException("Only .csv files are accepted.");
+    }
+}

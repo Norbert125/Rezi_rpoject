@@ -1,6 +1,29 @@
 using Microsoft.EntityFrameworkCore;
+using Rezi.Application;
+using Rezi.Domain;
 
 namespace Rezi.Infrastructure;
 
-// The EF Core database context. Tables are added in slice 2.
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options);
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IAppDb
+{
+    public DbSet<County> Counties => Set<County>();
+    public DbSet<Result> Results => Set<Result>();
+
+    protected override void OnModelCreating(ModelBuilder model)
+    {
+        model.Entity<County>(county =>
+        {
+            county.HasIndex(c => c.Code).IsUnique();
+            county.HasData(CountySeed.All);   // the counties go into the first migration
+        });
+
+        model.Entity<Result>(result =>
+        {
+            result.Property(r => r.WeightedScore).HasPrecision(9, 6);
+            result.HasIndex(r => new { r.Year, r.ContestNo }).IsUnique();   // a candidate appears once per year
+            result.HasIndex(r => new { r.Year, r.Score });                  // national standing
+            result.HasIndex(r => new { r.Year, r.CountyId, r.Score });      // standing inside a county
+            result.HasIndex(r => new { r.Year, r.Rank });                   // ranking list, page by page
+        });
+    }
+}

@@ -1,3 +1,7 @@
+using Microsoft.EntityFrameworkCore;
+using Rezi.Api;
+using Rezi.Application;
+using Rezi.Application.Imports;
 using Rezi.Infrastructure;
 using Scalar.AspNetCore;
 
@@ -9,18 +13,33 @@ builder.AddServiceDefaults();
 // Registers AppDbContext for PostgreSQL using the "rezidb" connection string from Aspire.
 // It also adds a database health check, so /health fails when the database is down.
 builder.AddNpgsqlDbContext<AppDbContext>("rezidb");
+builder.Services.AddScoped<IAppDb>(sp => sp.GetRequiredService<AppDbContext>());
 
+builder.Services.AddScoped<RankingImporter>();
+
+builder.Services.AddProblemDetails();                              // every error is a ProblemDetails
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();    // domain errors → 400
+builder.Services.AddValidation();                                  // [Range] etc. → 400 ValidationProblemDetails
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
+    // Create/upgrade the database tables (and the county seed) on startup.
+    using (var scope = app.Services.CreateScope())
+        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+
     app.MapOpenApi();               // /openapi/v1.json
     app.MapScalarApiReference();    // /scalar
 }
 
 app.UseHttpsRedirection();
 app.MapDefaultEndpoints();          // /health and /alive
+
+var api = app.MapGroup("/api/v1");
+api.MapImportEndpoints();
 
 app.Run();
